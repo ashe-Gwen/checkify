@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080101;
+      --surface:  #110303;
+      --red:      #cc0000;
+      --red-dk:   #8b0000;
+      --red-lt:   #ff3333;
+      --red-glow: rgba(204,0,0,.18);
+      --card:     #ffffff;
+      --text:     #1a0000;
+      --muted:    #999;
+      --green:    #2ecc71;
+      --r:        14px;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg);
+      /* Spider-Man hex web grid */
+      background-image:
+        linear-gradient(rgba(180,0,0,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(180,0,0,.07) 1px, transparent 1px),
+        radial-gradient(circle, rgba(200,0,0,.2) 1.5px, transparent 1.5px);
+      background-size: 32px 32px, 32px 32px, 32px 32px;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 0 20px 120px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(180,0,0,.22) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 580px;
+      padding-top: 50px;
+      position: relative;
+    }
+
+    /* ── Swinging spider ── */
+    .spider-wrap {
+      position: absolute;
+      top: 0;
+      right: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: spiderSwing 3.5s ease-in-out infinite;
+      transform-origin: top center;
+      z-index: 10;
+    }
+
+    @keyframes spiderSwing {
+      0%, 100% { transform: rotate(-12deg); }
+      50%       { transform: rotate(12deg); }
+    }
+
+    .web-thread {
+      width: 1px;
+      height: 72px;
+      background: linear-gradient(to bottom, rgba(255,255,255,.3), rgba(255,255,255,.08));
+    }
+
+    .spider-body { width: 38px; height: 38px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
+
+    /* ── Header ── */
+    header { margin-bottom: 36px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+
+    .logo-svg { width: 52px; height: 52px; flex-shrink: 0; }
+
+    .brand h1 {
+      font-family: 'Bangers', cursive;
+      font-size: 3.8rem;
+      letter-spacing: 4px;
+      color: white;
+      text-shadow: 3px 3px 0 var(--red), 5px 5px 0 var(--red-dk);
+      line-height: 1;
+    }
+
+    .tagline {
+      margin-left: 66px;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.35);
+      font-weight: 400;
+    }
+
+    /* Stats */
+    .stats {
+      display: flex;
+      margin-top: 28px;
+      border: 1px solid rgba(204,0,0,.3);
+      border-radius: var(--r);
+      overflow: hidden;
+      background: rgba(0,0,0,.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .stat {
+      flex: 1;
+      padding: 14px 0;
+      text-align: center;
+      border-right: 1px solid rgba(204,0,0,.2);
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: 'Bangers', cursive;
+      font-size: 2.4rem;
+      letter-spacing: 2px;
+      color: var(--red-lt);
+      display: block;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.35);
+      display: block;
+      margin-top: 3px;
+    }
+
+    /* ── Input ── */
+    .input-shell {
+      display: flex;
+      align-items: stretch;
+      background: rgba(255,255,255,.05);
+      border: 1.5px solid rgba(204,0,0,.3);
+      border-radius: var(--r);
+      margin-bottom: 18px;
+      overflow: hidden;
+      transition: border-color .2s, box-shadow .2s;
+      backdrop-filter: blur(4px);
+    }
+
+    .input-shell:focus-within {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(204,0,0,.12), 0 0 24px rgba(204,0,0,.1);
+    }
+
+    .input-prefix {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      color: rgba(255,255,255,.3);
+    }
+
+    .input-shell input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 16px 0;
+      font-size: 0.95rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      color: white;
+      outline: none;
+    }
+
+    .input-shell input::placeholder { color: rgba(255,255,255,.28); }
+
+    .add-btn {
+      background: var(--red);
+      color: white;
+      border: none;
+      padding: 0 26px;
+      font-family: 'Bangers', cursive;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: background .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .add-btn:hover { background: var(--red-lt); }
+
+    /* Ripple on add button */
+    .ripple-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,.45);
+      transform: scale(0);
+      animation: rippleAnim .55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(5); opacity: 0; }
+    }
+
+    /* ── Filters ── */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filters button {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 30px;
+      padding: 8px 22px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: rgba(255,255,255,.4);
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      transition: all .2s;
+    }
+
+    .filters button.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: white;
+      box-shadow: 0 0 16px rgba(204,0,0,.45);
+    }
+
+    .filters button:hover:not(.active) {
+      border-color: rgba(204,0,0,.4);
+      color: rgba(255,255,255,.7);
+    }
+
+    /* ── Task list ── */
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .task {
+      background: var(--card);
+      border-radius: var(--r);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.5);
+      border-left: 5px solid var(--red);
+      animation: webDrop .45s cubic-bezier(.34,1.56,.64,1) both;
+      position: relative;
+    }
+
+    @keyframes webDrop {
+      from { opacity: 0; transform: translateY(-22px) scaleY(.85); }
+      to   { opacity: 1; transform: translateY(0) scaleY(1); }
+    }
+
+    .task.done {
+      border-left-color: var(--green);
+      opacity: .72;
+    }
+
+    .task.removing {
+      animation: taskEject .42s cubic-bezier(.55,.06,.68,.19) forwards;
+    }
+
+    @keyframes taskEject {
+      0%   { transform: translateX(0) rotate(0deg); opacity: 1; }
+      20%  { transform: translateX(-10px) rotate(-2deg); }
+      50%  { transform: translateX(14px) rotate(1.5deg); }
+      75%  { transform: translateX(-5px); opacity: .6; }
+      100% { transform: translateX(90px) rotate(3deg) scale(.85); opacity: 0; }
+    }
+
+    /* Checkbox */
+    .check-wrap input[type="checkbox"] { display: none; }
+
+    .check-wrap label {
+      width: 23px;
+      height: 23px;
+      border: 2.5px solid #ddd;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color .2s, background .2s;
+    }
+
+    .check-wrap label svg { opacity: 0; transition: opacity .15s; }
+    .check-wrap label:hover { border-color: var(--red); }
+
+    .check-wrap input:checked + label {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .check-wrap input:checked + label svg { opacity: 1; }
+
+    /* Checkbox bounce */
+    .check-bounce {
+      animation: checkBounce .5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes checkBounce {
+      0%   { transform: scale(1) rotate(0deg); }
+      20%  { transform: scale(1.55) rotate(18deg); }
+      45%  { transform: scale(.8) rotate(-12deg); }
+      65%  { transform: scale(1.25) rotate(6deg); }
+      82%  { transform: scale(.95) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Task body */
+    .task-body { flex: 1; min-width: 0; }
+
+    .task-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .task.done .task-text {
+      text-decoration: line-through;
+      color: #aaa;
+      font-weight: 500;
+    }
+
+    .edit-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid var(--red);
+      outline: none;
+      font-size: 0.92rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      color: var(--text);
+      padding-bottom: 2px;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+
+    .task:hover .actions,
+    .task:focus-within .actions,
+    .task.editing .actions { opacity: 1; }
+
+    .actions button {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s, transform .15s;
+    }
+
+    .btn-edit { background: #ffe8e8; color: var(--red); }
+    .btn-edit:hover { background: #ffcfcf; }
+
+    .btn-save { background: #e8faf0; color: var(--green); display: none; }
+    .btn-save:hover { background: #c8f5dc; }
+
+    .task.editing .btn-save { display: flex; }
+    .task.editing .btn-edit { display: none; }
+
+    .btn-del { background: #ffe8e8; color: #bb3333; }
+    .btn-del:hover { background: #ffcfcf; }
+
+    /* Universal pop animation for button clicks */
+    .pop {
+      animation: btnPop .32s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes btnPop {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(.8); }
+      65%  { transform: scale(1.2); }
+      85%  { transform: scale(.96); }
+      100% { transform: scale(1); }
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 64px 0;
+    }
+
+    .empty-glyph {
+      font-family: 'Bangers', cursive;
+      font-size: 2.8rem;
+      letter-spacing: 3px;
+      color: rgba(204,0,0,.28);
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .empty p {
+      font-size: 0.83rem;
+      color: rgba(255,255,255,.28);
+      letter-spacing: 0.05em;
+    }
+
+    /* Footer */
+    .footer-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .btn-clear {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,.28);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      padding: 4px 0;
+      transition: color .2s;
+    }
+
+    .btn-clear:hover { color: var(--red-lt); }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .app { padding-top: 36px; }
+      .brand h1 { font-size: 2.8rem; }
+      .tagline { margin-left: 0; margin-top: 8px; }
+      .actions { opacity: 1; }
+      .spider-wrap { right: 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Swinging spider decoration -->
+  <div class="spider-wrap">
+    <div class="web-thread"></div>
+    <svg class="spider-body" viewBox="0 0 38 38" fill="none">
+      <!-- Body -->
+      <ellipse cx="19" cy="27" rx="6" ry="7.5" fill="#cc0000"/>
+      <circle  cx="19" cy="15" r="6.5" fill="#cc0000"/>
+      <!-- Left legs -->
+      <path d="M13 22 Q7 17 2 14"  stroke="#cc0000" stroke-width="2" stroke-linecap="round"/>
+      <path d="M13 25 Q7 25 1 25"  stroke="#cc0000" stroke-width="2" stroke-linecap="round"/>
+      <path d="M13 28 Q7 30 3 35"  stroke="#cc0000" stroke-width="2" stroke-linecap="round"/>
+      <!-- Right legs -->
+      <path d="M25 22 Q31 17 36 14" stroke="#cc0000" stroke-width="2" stroke-linecap="round"/>
+      <path d="M25 25 Q31 25 37 25" stroke="#cc0000" stroke-width="2" stroke-linecap="round"/>
+      <path d="M25 28 Q31 30 35 35" stroke="#cc0000" stroke-width="2" stroke-linecap="round"/>
+      <!-- Eyes -->
+      <ellipse cx="16" cy="13.5" rx="2.8" ry="2.2" fill="white"/>
+      <ellipse cx="22" cy="13.5" rx="2.8" ry="2.2" fill="white"/>
+      <!-- Smile -->
+      <path d="M16 19 Q19 22 22 19" stroke="white" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    </svg>
+  </div>
+
+  <header>
+    <div class="brand">
+      <!-- Logo: red circle with spider web -->
+      <svg class="logo-svg" viewBox="0 0 52 52" fill="none">
+        <circle cx="26" cy="26" r="25" fill="#cc0000"/>
+        <!-- Web spokes -->
+        <line x1="26" y1="26" x2="26" y2="2"    stroke="rgba(0,0,0,.22)" stroke-width=".8"/>
+        <line x1="26" y1="26" x2="43" y2="9"    stroke="rgba(0,0,0,.22)" stroke-width=".8"/>
+        <line x1="26" y1="26" x2="50" y2="26"   stroke="rgba(0,0,0,.22)" stroke-width=".8"/>
+        <line x1="26" y1="26" x2="43" y2="43"   stroke="rgba(0,0,0,.22)" stroke-width=".8"/>
+        <line x1="26" y1="26" x2="26" y2="50"   stroke="rgba(0,0,0,.22)" stroke-width=".8"/>
+        <line x1="26" y1="26" x2="9"  y2="43"   stroke="rgba(0,0,0,.22)" stroke-width=".8"/>
+        <line x1="26" y1="26" x2="2"  y2="26"   stroke="rgba(0,0,0,.22)" stroke-width=".8"/>
+        <line x1="26" y1="26" x2="9"  y2="9"    stroke="rgba(0,0,0,.22)" stroke-width=".8"/>
+        <!-- Web rings -->
+        <circle cx="26" cy="26" r="6"  fill="none" stroke="rgba(0,0,0,.2)"  stroke-width=".7"/>
+        <circle cx="26" cy="26" r="11" fill="none" stroke="rgba(0,0,0,.16)" stroke-width=".7"/>
+        <circle cx="26" cy="26" r="17" fill="none" stroke="rgba(0,0,0,.12)" stroke-width=".7"/>
+        <circle cx="26" cy="26" r="23" fill="none" stroke="rgba(0,0,0,.08)" stroke-width=".7"/>
+        <!-- Spider silhouette center -->
+        <ellipse cx="26" cy="28" rx="3" ry="4" fill="white"/>
+        <circle  cx="26" cy="22" r="3.2" fill="white"/>
+        <line x1="23" y1="24" x2="18" y2="21" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="23" y1="26" x2="17" y2="26" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="29" y1="24" x2="34" y2="21" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="29" y1="26" x2="35" y2="26" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="24.2" cy="21" r="1.1" fill="#cc0000"/>
+        <circle cx="27.8" cy="21" r="1.1" fill="#cc0000"/>
+      </svg>
+      <h1>Checkify</h1>
+    </div>
+    <p class="tagline">Stay focused &mdash; one step at a time</p>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-num" id="total">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="remaining">0</span>
+        <span class="stat-label">Remaining</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="done-count">0</span>
+        <span class="stat-label">Done</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="input-shell">
+    <span class="input-prefix">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <input id="task-input" type="text" placeholder="Add a new task…" maxlength="200" />
+    <button class="add-btn" id="add-btn">Add</button>
+  </div>
+
+  <div class="filters">
+    <button class="active" data-filter="all">All</button>
+    <button data-filter="active">Active</button>
+    <button data-filter="done">Done</button>
+  </div>
+
+  <div class="task-list" id="task-list"></div>
+
+  <div class="footer-bar">
+    <button class="btn-clear" id="clear-done">Clear completed</button>
+  </div>
+
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+  let filter = 'all';
+
+  const listEl   = document.getElementById('task-list');
+  const input    = document.getElementById('task-input');
+  const addBtn   = document.getElementById('add-btn');
+  const clearBtn = document.getElementById('clear-done');
+
+  function save() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+
+  function updateStats() {
+    const done = tasks.filter(t => t.done).length;
+    document.getElementById('total').textContent      = tasks.length;
+    document.getElementById('remaining').textContent  = tasks.length - done;
+    document.getElementById('done-count').textContent = done;
+  }
+
+  function visible() {
+    if (filter === 'active') return tasks.filter(t => !t.done);
+    if (filter === 'done')   return tasks.filter(t =>  t.done);
+    return tasks;
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function pop(el) {
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+    el.addEventListener('animationend', () => el.classList.remove('pop'), { once: true });
+  }
+
+  // Add button — ripple + task
+  addBtn.addEventListener('click', function(e) {
+    const r   = this.getBoundingClientRect();
+    const dot = document.createElement('span');
+    const sz  = Math.max(r.width, r.height);
+    dot.className = 'ripple-dot';
+    dot.style.cssText = `width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px`;
+    this.appendChild(dot);
+    dot.addEventListener('animationend', () => dot.remove());
+    pop(this);
+    addTask();
+  });
+
+  function render() {
+    const list = visible();
+    listEl.innerHTML = '';
+
+    if (!list.length) {
+      const empties = {
+        all:    ['nothing here yet', 'Add your first task above.'],
+        active: ['all clear!',       'Nothing left to do — enjoy the moment.'],
+        done:   ['none yet',         'Mark some tasks done to see them here.'],
+      };
+      const [glyph, msg] = empties[filter];
+      listEl.innerHTML = `<div class="empty"><span class="empty-glyph">${glyph}</span><p>${msg}</p></div>`;
+      updateStats();
+      return;
+    }
+
+    list.forEach(task => {
+      const el = document.createElement('div');
+      el.className = 'task' + (task.done ? ' done' : '');
+
+      el.innerHTML = `
+        <div class="check-wrap">
+          <input type="checkbox" id="chk-${task.id}" ${task.done ? 'checked' : ''} />
+          <label for="chk-${task.id}">
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+              <path d="M1.5 6L4.5 9L9.5 2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </label>
+        </div>
+        <div class="task-body">
+          <span class="task-text">${escHtml(task.text)}</span>
+          <input class="edit-input" style="display:none" value="${escHtml(task.text)}" maxlength="200" />
+        </div>
+        <div class="actions">
+          <button class="btn-edit" title="Edit">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M1.5 8.5l1.2-3.2L9 1.5l1.5 1.5-6.3 6.3-3.2 1.2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="btn-save" title="Save">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M1.5 6.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="btn-del" title="Delete">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+              <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      `;
+
+      const chk     = el.querySelector('input[type="checkbox"]');
+      const label   = el.querySelector('label');
+      const textEl  = el.querySelector('.task-text');
+      const editEl  = el.querySelector('.edit-input');
+      const btnEdit = el.querySelector('.btn-edit');
+      const btnSave = el.querySelector('.btn-save');
+      const btnDel  = el.querySelector('.btn-del');
+
+      chk.addEventListener('change', () => {
+        label.classList.remove('check-bounce');
+        void label.offsetWidth;
+        label.classList.add('check-bounce');
+        task.done = chk.checked;
+        save();
+        if (filter === 'all') {
+          el.className = 'task' + (task.done ? ' done' : '');
+          updateStats();
+        } else {
+          setTimeout(render, 380);
+        }
+      });
+
+      btnEdit.addEventListener('click', () => {
+        pop(btnEdit);
+        textEl.style.display = 'none';
+        editEl.style.display = 'block';
+        el.classList.add('editing');
+        editEl.focus();
+        editEl.select();
+      });
+
+      function commitEdit() {
+        const val = editEl.value.trim();
+        if (val) { task.text = val; save(); }
+        render();
+      }
+
+      btnSave.addEventListener('click', () => { pop(btnSave); commitEdit(); });
+
+      editEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter')  commitEdit();
+        if (e.key === 'Escape') render();
+      });
+
+      btnDel.addEventListener('click', () => {
+        pop(btnDel);
+        el.classList.add('removing');
+        setTimeout(() => {
+          tasks = tasks.filter(t => t.id !== task.id);
+          save(); render();
+        }, 400);
+      });
+
+      listEl.appendChild(el);
+    });
+
+    updateStats();
+  }
+
+  function addTask() {
+    const text = input.value.trim();
+    if (!text) return;
+    tasks.unshift({ id: Date.now(), text, done: false });
+    input.value = '';
+    save(); render();
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { pop(addBtn); addTask(); }
+  });
+
+  document.querySelectorAll('.filters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pop(btn);
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  clearBtn.addEventListener('click', () => {
+    pop(clearBtn);
+    tasks = tasks.filter(t => !t.done);
+    save(); render();
+  });
+
+  render();
+</script>
+</body>
+</html>
