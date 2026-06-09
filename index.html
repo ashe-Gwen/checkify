@@ -638,10 +638,11 @@
 
   <div class="priority-selector">
     <span>Priority:</span>
+    <button data-p="all" class="p-active">All</button>
     <button data-p="low">
       <span class="priority-dot"></span>Low
     </button>
-    <button data-p="medium" class="p-active">
+    <button data-p="medium">
       <span class="priority-dot"></span>Medium
     </button>
     <button data-p="high">
@@ -667,6 +668,7 @@
   let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
   let filter = 'all';
   let currentPriority = 'medium';
+  let priorityFilter = 'all';
 
   const listEl   = document.getElementById('task-list');
   const input    = document.getElementById('task-input');
@@ -677,7 +679,9 @@
     btn.addEventListener('click', () => {
       document.querySelectorAll('.priority-selector button').forEach(b => b.classList.remove('p-active'));
       btn.classList.add('p-active');
-      currentPriority = btn.dataset.p;
+      priorityFilter = btn.dataset.p;
+      if (btn.dataset.p !== 'all') currentPriority = btn.dataset.p;
+      render();
     });
   });
 
@@ -688,12 +692,15 @@
     document.getElementById('total').textContent      = tasks.length;
     document.getElementById('remaining').textContent  = tasks.length - done;
     document.getElementById('done-count').textContent = done;
+    document.getElementById('clear-done').style.display = done > 0 ? '' : 'none';
   }
 
   function visible() {
-    if (filter === 'active') return tasks.filter(t => !t.done);
-    if (filter === 'done')   return tasks.filter(t =>  t.done);
-    return tasks;
+    let result = tasks;
+    if (filter === 'active') result = result.filter(t => !t.done);
+    if (filter === 'done')   result = result.filter(t =>  t.done);
+    if (priorityFilter !== 'all') result = result.filter(t => t.priority === priorityFilter);
+    return result;
   }
 
   function escHtml(s) {
